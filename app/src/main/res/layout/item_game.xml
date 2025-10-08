@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        app:cardElevation="4dp"
+        app:cardCornerRadius="15dp"
+        android:layout_margin="20dp">
+
+        <ImageView
+            android:id="@+id/thumbNailImageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_launcher_background"
+            android:scaleType="centerCrop"/>
+
+        <TextView
+            android:id="@+id/nameTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Name of the Game"
+            android:textSize="20dp"
+            android:textColor="@color/white"
+            android:layout_gravity="bottom"
+            android:gravity="center"
+            android:background="@color/bg_text_color"/>
+
+
+    </androidx.cardview.widget.CardView>
+
+</LinearLayout>
