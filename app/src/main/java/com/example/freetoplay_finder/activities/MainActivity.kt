@@ -6,20 +6,24 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.freetoplay_finder.Adapter.GameAdapter
 import com.example.freetoplay_finder.R
 import com.example.freetoplay_finder.data.GameService
+import com.example.freetoplay_finder.data.Games
 import com.example.freetoplay_finder.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okhttp3.Dispatcher
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+
 
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
-    lateinit var retrofit: Retrofit
+    lateinit var adapter: GameAdapter
+    var filteredGameList: List<Games> = emptyList()
+    var originalGameList: List<Games> = emptyList()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,38 +36,48 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        retrofit = getInstance()
+        getGamesList()
         initUI()
     }
 
     fun initUI() {
         binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener{
             override fun onQueryTextSubmit(query: String?): Boolean {
-                getGamesList()
+
                 return false
             }
 
-            override fun onQueryTextChange(newText: String?): Boolean { return false }
+            override fun onQueryTextChange(newText: String): Boolean {
+                filteredGameList = originalGameList.filter { it.title.contains(newText, true) }
+                adapter.updateItems(filteredGameList)
+                return false
+            }
         })
+
+        adapter = GameAdapter(filteredGameList)
+        binding.recyclerView.setHasFixedSize(true)
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.adapter = adapter
     }
 
     fun getGamesList() {
+        binding.progressBarView.isVisible = true
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val service = retrofit.create(GameService :: class.java).getAllGames()
+                val service = GameService.getInstance()
+                originalGameList = service.getAllGames()
+                filteredGameList = originalGameList
+                CoroutineScope(Dispatchers.Main).launch {
+                    adapter.updateItems(filteredGameList)
+                    runOnUiThread {
+                        binding.progressBarView.isVisible = false
+                    }
+
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
 
-    fun getInstance(): Retrofit {
-        return Retrofit
-            .Builder()
-            .baseUrl("https://www.freetogame.com/api/")
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
 }
-
-
-//--- MINUTO: 49:20 LINEA 53 --- //
