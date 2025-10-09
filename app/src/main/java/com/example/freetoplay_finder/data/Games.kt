@@ -7,5 +7,6 @@ data class Games(
     @SerializedName("title") val title: String,
     @SerializedName("thumbnail") val thumbnail: String,
     @SerializedName("genre") val genre: String,
+    @SerializedName("short_description") val shortDescription: String,
     @SerializedName("game_url") val gameUrl: String,
 )

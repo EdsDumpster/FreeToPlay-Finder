@@ -11,5 +11,8 @@ class GameViewHolder(val binding: ItemGameBinding) : RecyclerView.ViewHolder(bin
     fun render(game: Games){
         binding.nameTextView.text = game.title
         Picasso.get().load(game.thumbnail).into(binding.thumbNailImageView)
+        binding.shortDescriptionTextView.text = game.shortDescription
+        binding.genreTextView.text = game.genre
+
     }
 }
